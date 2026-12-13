@@ -4,12 +4,13 @@
  *			frustum@public.tsu.ru
  *
  *	usage:
- *	float *Load3DS(char *name,int *num_vertex);
+ *	float *Load3DS(const char *name,int *num_vertex);
  */
 
 #include <math.h>
 #include <stdio.h>
 #include <malloc.h>
+#include <string.h>
 
 #define CHUNK_MAIN		0x4d4d
 #define CHUNK_OBJMESH	0x3d3d
@@ -379,7 +380,7 @@ static float *create_mesh(mesh_t *mesh,int *num_vertex) {
 	return vertex;
 }
 
-float *Load3DS(char *name,int *num_vertex) {
+float *Load3DS(const char *name,int *num_vertex) {
 	FILE *file;
 	mesh_t *mesh;
 	float *vertex;

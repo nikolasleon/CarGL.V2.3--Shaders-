@@ -15,6 +15,13 @@ Program::Program(const std::vector<GLuint> shaders) :
     for(unsigned i = 0; i < shaders.size(); ++i)
         glAttachShader(programID, shaders[i]);
 
+    // AÑADIDO: hay 3 programas de shaders (plano, Gouraud y Phong). Aquí se obliga a
+    // que en todos ellos la posición del vértice sea el atributo número 0 y la normal
+    // el número 1. Así, al cambiar de un programa a otro, los datos de los vértices
+    // siguen llegando al sitio correcto. Tiene que hacerse ANTES de enlazar (link).
+    glBindAttribLocation(programID, 0, "a_Position");
+    glBindAttribLocation(programID, 1, "a_Normal");
+
     //link the shaders together
     glLinkProgram(programID);
 

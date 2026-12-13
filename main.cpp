@@ -3,43 +3,43 @@
 
     CarGL (main.cpp)
 
-    Grado en Ingenier韆 Multimedia.
-    Pr醕tica de Gr醘icos por Computador.
+    Grado en Ingenier铆a Multimedia.
+    Pr谩ctica de Gr谩ficos por Computador.
     OpenGL con Shaders.
   ------------------------------------------------------------------------------------------
 
-    CarsGL, 2012 - 2026 (C) Juan Antonio Puchol Garc韆 (puchol@dccia.ua.es)
+    CarsGL, 2012 - 2026 (C) Juan Antonio Puchol Garc铆a (puchol@dccia.ua.es)
 
     Changelog:
 
-    Versi髇 1.0 (Noviembre 2012)
-        - Versi髇 inicial para Code::Blocks 10.05
+    Versi贸n 1.0 (Noviembre 2012)
+        - Versi贸n inicial para Code::Blocks 10.05
 
-    Versi髇 1.1 (Noviembre 2012)
-        - Arreglado el bug de selecci髇 incorrecta debido al panel inferior de controles
+    Versi贸n 1.1 (Noviembre 2012)
+        - Arreglado el bug de selecci贸n incorrecta debido al panel inferior de controles
 
-    Versi髇 1.2 (Octubre 2013 )
-        - Adaptaci髇 de la librer韆 GLUI a Code::Blocks 12.11 y 13.12
+    Versi贸n 1.2 (Octubre 2013 )
+        - Adaptaci贸n de la librer铆a GLUI a Code::Blocks 12.11 y 13.12
 
-    Versi髇 1.3 (Octubre 2014 )
-        - Adaptaci髇 de la librer韆 GLUI a Code::Blocks 13.12
+    Versi贸n 1.3 (Octubre 2014 )
+        - Adaptaci贸n de la librer铆a GLUI a Code::Blocks 13.12
 
-    Versi髇 2.0 (Octubre 2015 )
-        - Adaptaci髇 del c骴igo empleando Shaders (Modern OpenGL Graphics)
+    Versi贸n 2.0 (Octubre 2015 )
+        - Adaptaci贸n del c贸digo empleando Shaders (Modern OpenGL Graphics)
 
-    Versi髇 2.1 (Septiembre 2016 )
-        - Modificaci髇 de los scrollbars de las luces para manipular la posisi髇 (compatible con Code::Blocks 16.01)
+    Versi贸n 2.1 (Septiembre 2016 )
+        - Modificaci贸n de los scrollbars de las luces para manipular la posisi贸n (compatible con Code::Blocks 16.01)
 
-    Versi髇 2.2 (Octubre 2022 )
-        - Correcci髇 de peque駉s bugs
-        - A馻didos dos edificios de ejemplo (m閠odo TEscena::CrearEscena)
+    Versi贸n 2.2 (Octubre 2022 )
+        - Correcci贸n de peque帽os bugs
+        - A帽adidos dos edificios de ejemplo (m茅todo TEscena::CrearEscena)
 
-    Versi髇 2.3 (Septiembre 2026)
-        - Cambio de librer韆 de texturas
+    Versi贸n 2.3 (Septiembre 2026)
+        - Cambio de librer铆a de texturas
 
     ----------------------------------------------------------------------------------------------------------------
 
-    NOTA:   Para que esta aplicaci髇 compile correctamente se necesita tener copiados los
+    NOTA:   Para que esta aplicaci贸n compile correctamente se necesita tener copiados los
             siguientes archivos desde la carpeta "Para Copiar":
 
             glut32.dll  -> C:\Windows\system
@@ -71,17 +71,17 @@
             glm         -> C:\Program Files (x86)\CodeBlocks\MinGW\include
 
 
-            ACLARACI覰:
-                Hay varias librer韆s libglui32.a en la carpeta "otros"
+            ACLARACI脫N:
+                Hay varias librer铆as libglui32.a en la carpeta "otros"
                 - Renombrar libglui32.10.05.a a libglui32.a para usar Code::Blocks 10.05
                 - Renombrar libglui32.12.11.a a libglui32.a para usar Code::Blocks 12.11
                 - Renombrar libglui32.13.12.a a libglui32.a para usar Code::Blocks 13.12 a 17.12
-                - De momento no funciona con la versi髇 Code::Blocks 20.03
+                - De momento no funciona con la versi贸n Code::Blocks 20.03
 
 ****************************************************************************************************/
 
 #include "Objects.h"
-#include <GL\glui.h>
+#include <GL/glui.h>
 
 /**************************************** myGlutKeyboard() **********/
 
@@ -94,6 +94,12 @@ void Keyboard(unsigned char Key, int x, int y)
         case 'Q':
             exit(0);
             break;
+        case ' ':   // Barra espaciadora: poner las ruedas delanteras rectas (volante centrado)
+        {
+            TPrimitiva *car = escena.GetCar(escena.seleccion);
+            if (car) car->gr = 0;
+            break;
+        }
 
     }
 
@@ -104,18 +110,33 @@ void Keyboard(unsigned char Key, int x, int y)
 
 static void SpecialKey(int key, int x, int y)
 {
+    // Las flechas mueven el coche que est茅 seleccionado (con el rat贸n o con el radio)
     TPrimitiva *car = escena.GetCar(escena.seleccion);
 
-    // Comprobar que el puntero car no sea NULL
+    // Si no hay ning煤n coche seleccionado, GetCar devuelve NULL y no se mueve nada
+    // (antes el programa se cerraba al usar un puntero NULL)
+    if (car == NULL) return;
+
+    const float DESPLAZAMIENTO = 0.15f;     // Distancia que avanza el coche en cada pulsaci贸n
+    const float GIRO_RUEDAS    = 3.0f;      // Grados que giran las ruedas delanteras por pulsaci贸n
+
+    // ARRIBA/ABAJO mueven el coche (y hacen rodar las ruedas). IZQUIERDA/DERECHA solo
+    // giran las ruedas delanteras, como un volante: el coche cambia de direcci贸n cuando
+    // adem谩s avanza o retrocede (ver TPrimitiva::Avanzar en Objects.cpp).
+
     switch (key)
     {
-        case GLUT_KEY_UP:   // El coche avanza
-            car->rr+=8;
-            car->tz += 0.05;
+        case GLUT_KEY_UP:       // El coche avanza
+            car->Avanzar(DESPLAZAMIENTO);
             break;
-        case GLUT_KEY_DOWN:   // El coche retrocede
-            car->rr-=8;
-            car->tz -= 0.05;
+        case GLUT_KEY_DOWN:     // El coche retrocede
+            car->Avanzar(-DESPLAZAMIENTO);
+            break;
+        case GLUT_KEY_LEFT:     // Las ruedas directrices giran a la izquierda
+            car->Girar(GIRO_RUEDAS);
+            break;
+        case GLUT_KEY_RIGHT:    // Las ruedas directrices giran a la derecha
+            car->Girar(-GIRO_RUEDAS);
             break;
     }
 
@@ -160,11 +181,11 @@ int main(int argc, char* argv[])
     glutInit(&argc, argv);
     glutInitDisplayMode( GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH | GLUT_STENCIL | GLUT_MULTISAMPLE );
     glutInitWindowPosition( 10, 10 );
-    glutInitWindowSize( 1200, 800 );
+    glutInitWindowSize( 1280, 740 );
 
-    int main_window = glutCreateWindow( "CarGL V2.2 (2026) con Shaders" );
+    int main_window = glutCreateWindow( "CarGL V2.3 (2026) con Shaders" );
 
-    // Inicializa los valores de OpenGL para esta Aplicaci髇
+    // Inicializa los valores de OpenGL para esta Aplicaci贸n
     escena.InitGL();
     gui.Init(main_window);
 

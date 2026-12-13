@@ -44,8 +44,12 @@
 		<Unit filename="Program.h" />
 		<Unit filename="Shader.cpp" />
 		<Unit filename="Shader.h" />
-		<Unit filename="Shaders/FragmentShader.glsl" />
-		<Unit filename="Shaders/VertexShader.glsl" />
+		<Unit filename="Shaders/FlatFS.glsl" />
+		<Unit filename="Shaders/FlatVS.glsl" />
+		<Unit filename="Shaders/GouraudFS.glsl" />
+		<Unit filename="Shaders/GouraudVS.glsl" />
+		<Unit filename="Shaders/PhongFS.glsl" />
+		<Unit filename="Shaders/PhongVS.glsl" />
 		<Unit filename="main.cpp" />
 		<Extensions>
 			<code_completion />
