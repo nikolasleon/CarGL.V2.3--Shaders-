@@ -1891,7 +1891,10 @@ void TGui::Reshape( int xx, int yy )
     glViewport( x, y, ancho, alto );
 
     // Relación de aspecto (ancho / alto) para que la imagen no se deforme.
-    // Se evita dividir entre 0 si la ventana se minimiza.
+    // Al minimizar la ventana el ancho y el alto pasan a 0: se fuerzan a 1 para no
+    // dividir entre 0 ni obtener un aspecto 0 (la matriz de proyección se llenaría
+    // de valores infinitos).
+    if (ancho <= 0) ancho = 1;
     if (alto <= 0) alto = 1;
     escena.xy_aspect = (float)ancho / (float)alto;
     // La matriz de proyección se recalcula en cada fotograma (TEscena::CalcularProyeccion)
