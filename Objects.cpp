@@ -1919,9 +1919,10 @@ void TGui::Motion(int x, int y )
 
     if (boton < 0) return;      // Ningún botón pulsado
 
-    // Si el ratón se ha movido más de 3 píxeles desde que se pulsó, es un arrastre
-    // (no un clic), y por tanto no se seleccionará nada al soltar
-    if (abs(x - down_x) + abs(y - down_y) > 3) arrastrado = true;
+    // Si el ratón se ha movido más de 5 píxeles desde que se pulsó, es un arrastre
+    // (no un clic), y por tanto no se seleccionará nada al soltar. El margen evita
+    // que un pequeño temblor de la mano impida seleccionar un coche.
+    if (abs(x - down_x) + abs(y - down_y) > 5) arrastrado = true;
     if (!arrastrado || !enable_panel2) return;
 
     // Teclas Ctrl y Mayús (se guardaron al pulsar el botón, porque GLUT solo
@@ -1967,7 +1968,11 @@ void TGui::Motion(int x, int y )
         }
     }
 
-    GLUI_Master.sync_live_all();    // Para que los controles de GLUI muestren lo mismo
+    // Para que los controles de GLUI muestren lo mismo que la cámara. La bola de
+    // rotación guarda además su propio giro interno, así que se le copia también el
+    // nuevo valor; si no, al volver a usar la bola, "saltaría" al giro anterior.
+    GLUI_Master.sync_live_all();
+    if (view_rot) view_rot->copy_float_array_to_ball();
     glutPostRedisplay();
 }
 
