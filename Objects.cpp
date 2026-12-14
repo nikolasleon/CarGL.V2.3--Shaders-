@@ -403,8 +403,8 @@ TEscena::TEscena() {
     for (int i = 0; i < NUM_SOMBREADOS; i++) shaderPrograms[i] = NULL;
     shaderProgram = NULL;
 
-    geo_anillo = geo_flecha = geo_esfera = geo_ejes = geo_cubo = NULL;
-    num_anillo = num_flecha = num_esfera = num_ejes = num_cubo = 0;
+    geo_anillo = geo_esfera = geo_ejes = geo_cubo = NULL;
+    num_anillo = num_esfera = num_ejes = num_cubo = 0;
 }
 
 /****************************************************************************************
@@ -412,7 +412,7 @@ TEscena::TEscena() {
       1. Inicia GLEW (da acceso a las funciones modernas de OpenGL).
       2. Compila los 3 programas de shaders (plano, Gouraud y Phong).
       3. Configura el z-buffer y el stencil buffer.
-      4. Crea la geometría auxiliar (anillo, flecha, esferas de los focos, ejes).
+      4. Crea la geometría auxiliar (anillo, esferas de los focos, ejes).
 *****************************************************************************************/
 void TEscena::InitGL()
 {
@@ -866,9 +866,8 @@ void TEscena::DibujarAuxiliar(float *datos, int num_vertices, const glm::mat4 &m
 }
 
 /****************************************************************************************
-    Marcador del coche seleccionado:
-      - un anillo amarillo en el suelo, alrededor del coche (gira y se mueve con él);
-      - una flecha naranja flotando encima, que sube, baja y gira (animada con el tiempo).
+    Marcador del coche seleccionado: un anillo amarillo en el suelo, alrededor del
+    coche (gira y se mueve con él).
 *****************************************************************************************/
 void TEscena::DibujarMarcadorSeleccion()
 {
@@ -876,7 +875,6 @@ void TEscena::DibujarMarcadorSeleccion()
     if (!car) return;                   // Ningún coche seleccionado: no hay marcador
 
     static const float colorAnillo[4] = { 1.0f, 0.85f, 0.0f, 1.0f };
-    static const float colorFlecha[4] = { 1.0f, 0.35f, 0.1f, 1.0f };
 
     glm::mat4 cocheMatrix = car->MatrizCoche();
 
@@ -886,12 +884,6 @@ void TEscena::DibujarMarcadorSeleccion()
     glm::mat4 m = glm::translate(cocheMatrix, glm::vec3(0.0f, COCHE_RUEDA_Y - COCHE_RADIO_RUEDA + 0.06f, 0.17f));
     m = glm::scale(m, glm::vec3(1.6f, 1.0f, 2.9f));
     DibujarAuxiliar(geo_anillo, num_anillo, m, colorAnillo);
-
-    // Flecha: encima del coche, con una pequeña oscilación (seno del tiempo) y girando
-    float t = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;        // segundos desde que arrancó el programa
-    m = glm::translate(glm::mat4(1.0f), glm::vec3(car->tx, car->ty + 2.4f + 0.25f*sin(3.0f*t), car->tz));
-    m = glm::rotate(m, 1.5f*t, glm::vec3(0, 1, 0));
-    DibujarAuxiliar(geo_flecha, num_flecha, m, colorFlecha);
 }
 
 // Dibuja una pequeña esfera donde está cada foco de luz (amarilla si está
@@ -979,34 +971,6 @@ void TEscena::CrearGeometriaAuxiliar()
         PushV(v, rOut*c0, 0, rOut*s0, 0,1,0); PushV(v, rIn*c1, 0, rIn*s1, 0,1,0); PushV(v, rOut*c1, 0, rOut*s1, 0,1,0);
     }
     geo_anillo = CopiarGeometria(v, &num_anillo);
-
-    // ---- Flecha apuntando hacia abajo: un cono (con la punta en el origen) y encima
-    // un cilindro fino (el "palo" de la flecha)
-    v.clear();
-    const int M = 24;
-    const float rCono = 0.35f, hCono = 0.6f, rVastago = 0.12f, hVastago = 1.3f;
-    for (int i = 0; i < M; i++) {
-        float a0 = 2*PI*i/M, a1 = 2*PI*(i+1)/M;
-        float c0 = cos(a0), s0 = sin(a0), c1 = cos(a1), s1 = sin(a1);
-        // Lateral del cono y su base
-        PushV(v, 0, 0, 0, 0,-1,0);
-        PushV(v, rCono*c0, hCono, rCono*s0, c0,0,s0);
-        PushV(v, rCono*c1, hCono, rCono*s1, c1,0,s1);
-        PushV(v, 0, hCono, 0, 0,1,0);
-        PushV(v, rCono*c1, hCono, rCono*s1, 0,1,0);
-        PushV(v, rCono*c0, hCono, rCono*s0, 0,1,0);
-        // Lateral del cilindro (2 triángulos) y su tapa superior
-        PushV(v, rVastago*c0, hCono, rVastago*s0, c0,0,s0);
-        PushV(v, rVastago*c1, hCono, rVastago*s1, c1,0,s1);
-        PushV(v, rVastago*c0, hVastago, rVastago*s0, c0,0,s0);
-        PushV(v, rVastago*c0, hVastago, rVastago*s0, c0,0,s0);
-        PushV(v, rVastago*c1, hCono, rVastago*s1, c1,0,s1);
-        PushV(v, rVastago*c1, hVastago, rVastago*s1, c1,0,s1);
-        PushV(v, 0, hVastago, 0, 0,1,0);
-        PushV(v, rVastago*c0, hVastago, rVastago*s0, 0,1,0);
-        PushV(v, rVastago*c1, hVastago, rVastago*s1, 0,1,0);
-    }
-    geo_flecha = CopiarGeometria(v, &num_flecha);
 
     // ---- Esfera de radio 1 (para marcar los focos). Se construye como un globo
     // terráqueo: ST franjas de latitud y SL gajos de longitud; cada casilla son 2
@@ -1861,7 +1825,7 @@ void TGui::ControlCallback( int control )
 
 /***************************************** TGui::Idle() ***********
     Se ejecuta continuamente cuando el programa no está haciendo otra cosa.
-    Pide redibujar la escena constantemente (por eso la flecha del marcador se anima).
+    Pide redibujar la escena constantemente.
 *******************************************************************/
 
 void TGui::Idle( void )

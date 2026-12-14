@@ -277,7 +277,6 @@ public: // Atributos de la clase
 
         // Geometría auxiliar creada por código (mismo formato de 8 floats por vértice)
         float   *geo_anillo;   int num_anillo;      // Anillo bajo el coche seleccionado
-        float   *geo_flecha;   int num_flecha;      // Flecha sobre el coche seleccionado
         float   *geo_esfera;   int num_esfera;      // Esfera para mostrar los focos
         float   *geo_ejes;     int num_ejes;        // Ejes X, Y, Z
         float   *geo_cubo;     int num_cubo;        // Cubo de referencia
